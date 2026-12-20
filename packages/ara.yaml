@@ -1,0 +1,81 @@
+# araApp (arasys) -> Home Assistant
+# Ablage: /config/packages/ara.yaml   (Skript: /config/ara/ara_fetch.py)
+# In configuration.yaml einmalig:
+#   homeassistant:
+#     packages: !include_dir_named packages
+
+command_line:
+  - sensor:
+      name: "araApp Rohdaten"
+      unique_id: ara_raw
+      command: "python3 /config/ara/ara_fetch.py"
+      command_timeout: 90
+      scan_interval: 21600 # alle 6 Stunden; ara liefert ohnehin nur Monatswerte
+      value_template: "{{ value_json.month if value_json.month is defined else 'Fehler' }}"
+      json_attributes:
+        - error
+        - month
+        - reading_date
+        - heating_meter
+        - heating_month_kwh
+        - heating_average_kwh
+        - warmwater_meter
+        - warmwater_month_consumption
+        - warmwater_month_kwh
+        - coldwater_meter
+        - coldwater_month_consumption
+
+template:
+  - sensor:
+      # --- Zaehlerstaende (fuer Energie-Dashboard / Statistik) ---
+      - name: "Heizung Zählerstand"
+        unique_id: ara_heating_meter
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state_class: total_increasing
+        state: "{{ state_attr('sensor.araapp_rohdaten', 'heating_meter') }}"
+        availability: "{{ state_attr('sensor.araapp_rohdaten', 'heating_meter') | float(0) > 0 }}"
+
+      - name: "Warmwasser Zählerstand"
+        unique_id: ara_warmwater_meter
+        unit_of_measurement: "m³"
+        device_class: water
+        state_class: total_increasing
+        state: "{{ state_attr('sensor.araapp_rohdaten', 'warmwater_meter') }}"
+        availability: "{{ state_attr('sensor.araapp_rohdaten', 'warmwater_meter') | float(0) > 0 }}"
+
+      - name: "Kaltwasser Zählerstand"
+        unique_id: ara_coldwater_meter
+        unit_of_measurement: "m³"
+        device_class: water
+        state_class: total_increasing
+        state: "{{ state_attr('sensor.araapp_rohdaten', 'coldwater_meter') }}"
+        availability: "{{ state_attr('sensor.araapp_rohdaten', 'coldwater_meter') | float(0) > 0 }}"
+
+      # --- Verbrauch im letzten abgerechneten Monat ---
+      - name: "Heizung Verbrauch Vormonat"
+        unique_id: ara_heating_month
+        unit_of_measurement: "kWh"
+        device_class: energy
+        state: "{{ state_attr('sensor.araapp_rohdaten', 'heating_month_kwh') }}"
+        availability: "{{ state_attr('sensor.araapp_rohdaten', 'heating_month_kwh') is not none }}"
+
+      - name: "Warmwasser Verbrauch Vormonat"
+        unique_id: ara_warmwater_month
+        unit_of_measurement: "m³"
+        device_class: water
+        state: "{{ state_attr('sensor.araapp_rohdaten', 'warmwater_month_consumption') }}"
+        availability: "{{ state_attr('sensor.araapp_rohdaten', 'warmwater_month_consumption') is not none }}"
+
+      - name: "Kaltwasser Verbrauch Vormonat"
+        unique_id: ara_coldwater_month
+        unit_of_measurement: "m³"
+        device_class: water
+        state: "{{ state_attr('sensor.araapp_rohdaten', 'coldwater_month_consumption') }}"
+        availability: "{{ state_attr('sensor.araapp_rohdaten', 'coldwater_month_consumption') is not none }}"
+
+      - name: "Heizung Durchschnitt Vergleichsnutzer"
+        unique_id: ara_heating_average
+        unit_of_measurement: "kWh"
+        state: "{{ state_attr('sensor.araapp_rohdaten', 'heating_average_kwh') }}"
+        availability: "{{ state_attr('sensor.araapp_rohdaten', 'heating_average_kwh') is not none }}"

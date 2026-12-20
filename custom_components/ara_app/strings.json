@@ -1,0 +1,92 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "araApp",
+        "description": "Sign in with your araApp (ara-app.de) credentials.",
+        "data": {
+          "username": "E-Mail",
+          "password": "Password"
+        }
+      },
+      "select_unit": {
+        "title": "Select unit",
+        "data": {
+          "tenant_unit_id": "Unit"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate araApp",
+        "description": "The login for {username} expired. Please enter the password again.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid e-mail or password.",
+      "cannot_connect": "Cannot reach araApp.",
+      "no_units": "No unit is linked to this account.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This unit is already configured.",
+      "reauth_successful": "Re-authentication successful."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "heating_meter": {
+        "name": "Heating meter"
+      },
+      "warmwater_meter": {
+        "name": "Hot water meter"
+      },
+      "coldwater_meter": {
+        "name": "Cold water meter"
+      },
+      "heating_month": {
+        "name": "Heating monthly consumption"
+      },
+      "warmwater_month": {
+        "name": "Hot water monthly consumption"
+      },
+      "warmwater_month_energy": {
+        "name": "Hot water monthly energy"
+      },
+      "coldwater_month": {
+        "name": "Cold water monthly consumption"
+      },
+      "heating_previous_month": {
+        "name": "Heating previous month"
+      },
+      "heating_last_year_month": {
+        "name": "Heating same month last year"
+      },
+      "heating_average": {
+        "name": "Heating comparable average"
+      },
+      "warmwater_previous_month": {
+        "name": "Hot water previous month"
+      },
+      "warmwater_last_year_month": {
+        "name": "Hot water same month last year"
+      },
+      "warmwater_average": {
+        "name": "Hot water comparable average"
+      },
+      "coldwater_previous_month": {
+        "name": "Cold water previous month"
+      },
+      "coldwater_last_year_month": {
+        "name": "Cold water same month last year"
+      },
+      "billing_month": {
+        "name": "Billing month"
+      },
+      "last_reading": {
+        "name": "Last reading"
+      }
+    }
+  }
+}

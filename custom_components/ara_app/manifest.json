@@ -1,0 +1,12 @@
+{
+  "domain": "ara_app",
+  "name": "araApp (arasys)",
+  "codeowners": ["@buggel1009"],
+  "config_flow": true,
+  "documentation": "https://github.com/buggel1009/ha-araapp",
+  "integration_type": "device",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/buggel1009/ha-araapp/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

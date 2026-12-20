@@ -1,0 +1,92 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "araApp",
+        "description": "Melde dich mit den Zugangsdaten der araApp (ara-app.de) an.",
+        "data": {
+          "username": "E-Mail",
+          "password": "Passwort"
+        }
+      },
+      "select_unit": {
+        "title": "Wohnung wählen",
+        "data": {
+          "tenant_unit_id": "Wohnung"
+        }
+      },
+      "reauth_confirm": {
+        "title": "araApp neu anmelden",
+        "description": "Die Anmeldung für {username} ist abgelaufen. Bitte gib das Passwort erneut ein.",
+        "data": {
+          "password": "Passwort"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "E-Mail oder Passwort falsch.",
+      "cannot_connect": "araApp nicht erreichbar.",
+      "no_units": "Für dieses Konto ist keine Wohnung freigeschaltet.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "abort": {
+      "already_configured": "Diese Wohnung ist bereits eingerichtet.",
+      "reauth_successful": "Neu angemeldet."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "heating_meter": {
+        "name": "Heizung Zählerstand"
+      },
+      "warmwater_meter": {
+        "name": "Warmwasser Zählerstand"
+      },
+      "coldwater_meter": {
+        "name": "Kaltwasser Zählerstand"
+      },
+      "heating_month": {
+        "name": "Heizung Monatsverbrauch"
+      },
+      "warmwater_month": {
+        "name": "Warmwasser Monatsverbrauch"
+      },
+      "warmwater_month_energy": {
+        "name": "Warmwasser Monatsverbrauch Energie"
+      },
+      "coldwater_month": {
+        "name": "Kaltwasser Monatsverbrauch"
+      },
+      "heating_previous_month": {
+        "name": "Heizung Vormonat"
+      },
+      "heating_last_year_month": {
+        "name": "Heizung Vorjahresmonat"
+      },
+      "heating_average": {
+        "name": "Heizung Durchschnitt Vergleichsnutzer"
+      },
+      "warmwater_previous_month": {
+        "name": "Warmwasser Vormonat"
+      },
+      "warmwater_last_year_month": {
+        "name": "Warmwasser Vorjahresmonat"
+      },
+      "warmwater_average": {
+        "name": "Warmwasser Durchschnitt Vergleichsnutzer"
+      },
+      "coldwater_previous_month": {
+        "name": "Kaltwasser Vormonat"
+      },
+      "coldwater_last_year_month": {
+        "name": "Kaltwasser Vorjahresmonat"
+      },
+      "billing_month": {
+        "name": "Abrechnungsmonat"
+      },
+      "last_reading": {
+        "name": "Letzte Ablesung"
+      }
+    }
+  }
+}
