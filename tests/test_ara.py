@@ -264,3 +264,97 @@ async def test_live_setup(hass: HomeAssistant, socket_enabled) -> None:
     for e in sorted(reg.entities.values(), key=lambda e: e.entity_id):
         s = hass.states.get(e.entity_id)
         print(f"  {e.entity_id:<70} {s.state} {s.attributes.get('unit_of_measurement') or ''}")
+    from pytest_homeassistant_custom_component.components.recorder.common import (
+        async_wait_recording_done,
+    )
+
+    await async_wait_recording_done(hass)
+    for kind in ("heating", "warmwater", "coldwater"):
+        rows = await _stats(hass, kind, unit.tenant_unit_id)
+        print(f"  Statistik {kind}:", [(r[0].strftime("%d.%m.%Y %H:%M"), r[1], r[2]) for r in rows])
+        assert rows
+
+
+# ---------------------------------------------------------------- Statistik
+from datetime import date, timedelta
+
+from homeassistant.components.recorder.statistics import statistics_during_period
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.components.recorder.common import (
+    async_wait_recording_done,
+)
+
+from custom_components.ara_app.statistics import month_slot, statistic_id
+
+
+async def _stats(hass: HomeAssistant, kind: str, tenant_unit_id: str = UNIT.tenant_unit_id):
+    from homeassistant.components.recorder import get_instance
+
+    sid = statistic_id(tenant_unit_id, kind)
+    res = await get_instance(hass).async_add_executor_job(
+        statistics_during_period, hass,
+        dt_util.utcnow() - timedelta(days=3650), None, {sid}, "hour", None, {"sum", "state"},
+    )
+    return [
+        (dt_util.as_local(dt_util.utc_from_timestamp(r["start"])), r["state"], r["sum"])
+        for r in res.get(sid, [])
+    ]
+
+
+def test_month_slot():
+    s = month_slot(date(2026, 11, 1))
+    assert (s.year, s.month, s.day, s.hour) == (2026, 11, 30, 23)
+    s = month_slot(date(2026, 2, 1))
+    assert (s.month, s.day) == (2, 28)
+    s = month_slot(date(2026, 12, 1))
+    assert (s.year, s.month, s.day) == (2026, 12, 31)
+
+
+async def test_statistics_backfill_and_continue(hass: HomeAssistant) -> None:
+    entry = _entry()
+    entry.add_to_hass(hass)
+    with (
+        patch(f"{API}.async_authenticate", return_value=None),
+        patch(f"{API}.async_get_latest", return_value=_parsed()),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        await async_wait_recording_done(hass)
+
+    heat = await _stats(hass, "heating")
+    # Oktober (Vormonat) + November, jeweils am Monatsende
+    assert [(s.month, s.day, s.hour) for s, _, _ in heat] == [(10, 31, 23), (11, 30, 23)]
+    assert [st for _, st, _ in heat] == [210.0, 700.0]
+    assert [sm for _, _, sm in heat] == [210.0, 910.0]
+    ww = await _stats(hass, "warmwater")
+    assert [sm for _, _, sm in ww] == [1.97, 3.89]
+    cw = await _stats(hass, "coldwater")
+    assert [sm for _, _, sm in cw] == [5.42, 10.33]
+
+    # Erneuter Abruf mit gleichen Daten: nichts doppelt
+    coordinator = entry.runtime_data
+    with (
+        patch(f"{API}.async_authenticate", return_value=None),
+        patch(f"{API}.async_get_latest", return_value=_parsed()),
+    ):
+        await coordinator.async_refresh()
+        await async_wait_recording_done(hass)
+    assert len(await _stats(hass, "heating")) == 2
+
+    # Dezember kommt dazu: nur Dezember wird angehaengt, Summe laeuft weiter
+    dec = _parsed()
+    dec["month"], dec["month_start"] = "2026-12", "2026-12-01"
+    dec["heating"] = {**dec["heating"], "month_kwh": 820.0, "previous_month_kwh": 700.0, "meter": 1730.0}
+    dec["warmwater"] = {**dec["warmwater"], "month": 2.0, "previous_month": 1.92}
+    dec["coldwater"] = {**dec["coldwater"], "month": 5.0, "previous_month": 4.91}
+    with (
+        patch(f"{API}.async_authenticate", return_value=None),
+        patch(f"{API}.async_get_latest", return_value=dec),
+    ):
+        await coordinator.async_refresh()
+        await async_wait_recording_done(hass)
+    heat = await _stats(hass, "heating")
+    assert [(s.month, s.day) for s, _, _ in heat] == [(10, 31), (11, 30), (12, 31)]
+    assert heat[-1][2] == 1730.0
+    cw = await _stats(hass, "coldwater")
+    assert cw[-1][2] == 15.33

@@ -20,6 +20,7 @@ from .const import (
     DOMAIN,
     UPDATE_INTERVAL,
 )
+from .statistics import async_import_statistics
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -64,4 +65,10 @@ class AraCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     entry,
                     data={**entry.data, CONF_REFRESH_TOKEN: self.api.refresh_token},
                 )
+        try:
+            await async_import_statistics(
+                self.hass, entry.data[CONF_TENANT_UNIT_ID], entry.title, data
+            )
+        except Exception:
+            _LOGGER.exception("Statistik-Import fehlgeschlagen")
         return data

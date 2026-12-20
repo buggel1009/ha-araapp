@@ -24,7 +24,7 @@ Einrichtung über die Oberfläche: E-Mail und Passwort der araApp eingeben, fert
 
 | Sensor | Einheit | Hinweis |
 |---|---|---|
-| Heizung / Warmwasser / Kaltwasser **Zählerstand** | kWh / m³ | `total_increasing`, fürs Energie-Dashboard |
+| Heizung / Warmwasser / Kaltwasser **Zählerstand** | kWh / m³ | aktueller Stand laut ara |
 | … **Monatsverbrauch** | kWh / m³ | letzter abgerechneter Monat |
 | Warmwasser Monatsverbrauch Energie | kWh | Umrechnung durch ara |
 | … **Vormonat**, … **Vorjahresmonat** | kWh / m³ | Vergleichswerte aus der App |
@@ -33,9 +33,21 @@ Einrichtung über die Oberfläche: E-Mail und Passwort der araApp eingeben, fert
 
 Die Zählernummern stehen als Attribut an den Zählerstand-Sensoren.
 
-### Energie-Dashboard
-- **Wasserverbrauch:** „Warmwasser Zählerstand“ und „Kaltwasser Zählerstand“
-- **Heizung:** Für Fernwärme gibt es keine eigene Kategorie. Den Sensor „Heizung Zählerstand“ unter **Gasverbrauch** eintragen (nimmt kWh an) oder unter **Einzelne Geräte**.
+## Energie-Dashboard (ab v0.2.0)
+ara stellt die Werte erst Tage nach Monatsende bereit. Damit der Verbrauch trotzdem im **richtigen Monat** erscheint, trägt die Integration jeden Monatsverbrauch zusätzlich als Langzeitstatistik ein, mit Zeitstempel am Monatsende (letzte Stunde des Monats). Beim ersten Abruf wird auch der Vormonat nachgetragen, soweit ara ihn liefert.
+
+Im Energie-Dashboard (*Einstellungen → Dashboards → Energie*) diese Statistiken auswählen:
+
+| Bereich | Statistik |
+|---|---|
+| **Wasserverbrauch** | „Kaltwasser … (monatlich)“ und „Warmwasser … (monatlich)“ |
+| **Gasverbrauch** (oder *Einzelne Geräte*) | „Heizung … (monatlich)“ |
+
+Für Fernwärme gibt es keine eigene Kategorie. „Gasverbrauch“ nimmt kWh an. Wer zusätzlich mit Gas heizt, nimmt besser *Einzelne Geräte*.
+
+**Nicht zusätzlich die „Zählerstand“-Sensoren eintragen**, sonst wird doppelt gezählt (und um einen Monat versetzt). Wer von v0.1.0 kommt, ersetzt dort die Zählerstand-Sensoren durch die „(monatlich)“-Statistiken.
+
+Ansicht im Dashboard am besten auf **Monat** oder **Jahr** stellen: Pro Monat gibt es genau einen Wert, am letzten Tag des Monats.
 
 ## Gut zu wissen
 - ara liefert nur **Monatswerte**. Neue Stände kommen einmal im Monat, meist bis Mitte des Folgemonats. Die Integration fragt alle 6 Stunden nach.

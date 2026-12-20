@@ -85,7 +85,11 @@ _UNIT_FACTORS: dict[str, tuple[float, str]] = {
 
 def parse_consumption(data: list[dict[str, Any]], month: date) -> dict[str, Any]:
     """Wandelt die calculate-eed-Antwort in ein flaches Dict um."""
-    result: dict[str, Any] = {"month": month.strftime("%Y-%m"), "reading_date": None}
+    result: dict[str, Any] = {
+        "month": month.strftime("%Y-%m"),
+        "month_start": month.isoformat(),
+        "reading_date": None,
+    }
     for item in data:
         key = COST_TYPES.get(item.get("costType", ""))
         if not key:
